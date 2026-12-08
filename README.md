@@ -23,4 +23,6 @@ Erster Prototyp: Einzelspieler gegen einen Bot. Drei Bahnen und die Werte sind e
 
 ## Hosting auf GitHub Pages
 
-Unter **Settings → Pages → Build and deployment** einmal **Deploy from a branch**, dann **main** und **/ (root)** auswählen und speichern. Danach veröffentlicht GitHub Pages jeden Push auf `main` automatisch. Die Seite ist öffentlich.
+Der Workflow [Build, deploy and release](.github/workflows/publish.yml) führt die Tests aus und veröffentlicht jeden Push auf `main` auf GitHub Pages. Einmalig unter **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** auswählen. Für die erste Veröffentlichung kann der Workflow im Tab **Actions** auf `main` manuell gestartet werden; danach laufen Updates automatisch. Tags und Releases sind dafür nicht nötig.
+
+Ein Versions-Tag wie `v0.1.0` erstellt separat ein GitHub Release mit einem ZIP zum lokalen Spielen.
