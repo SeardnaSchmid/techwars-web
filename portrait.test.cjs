@@ -62,3 +62,16 @@ test("Hochformat: auf eine Bahn tippen, bauen und nach Eroberung gezielt aufrüs
   el("start").click(); assert.equal(el("gold").textContent,"Gold: 120");
   assert.ok(el("builds").children.every(b=>!b.disabled));
 });
+
+test("Hochformat: belegten Bauplatz antippen und Produktion umrüsten",()=>{
+  const {el,run}=loadPortrait();
+  el("start").click();el("builds").children[0].click();
+  el("refit-list").children[0].click();
+  const siege=el("refit-options").children.find(b=>b.textContent.includes("Werkstatt"));
+  assert.equal(siege.disabled,false);
+  siege.click();assert.match(el("refit-readout").textContent,/Umbau zu Werkstatt/);
+  assert.match(el("upgrades").children[0].textContent,/Umbau läuft/);
+  assert.equal(el("gold").textContent,"Gold: 5");
+  run("while(game.time<6) W.step(game,.05); refresh()");
+  assert.match(el("refit-list").children[0].textContent,/Werkstatt/);
+});

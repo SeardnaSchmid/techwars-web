@@ -31,6 +31,10 @@ button[aria-pressed=true],#start{color:#102822;background:var(--mint);border-col
 .trio button{font-size:clamp(.75rem,2.95vw,.95rem);overflow-wrap:anywhere}
 #upgrades{display:grid;gap:5px}
 #upgrades button{text-align:left;padding:7px 10px;font-size:.85rem}
+#refit-list,#refit-options{margin:6px 0}
+[hidden]{display:none!important}
+#refit-readout{margin:4px 0;color:var(--dim);font-size:.81rem}
+#refit-menu summary{color:var(--ink);font-weight:700}
 #note{margin:6px 0;color:var(--mint);font-size:.86rem;min-height:1.35em}
 details{margin-top:8px;font-size:.83rem;color:var(--dim)}
 summary{min-height:44px;padding-top:12px;cursor:pointer}
@@ -39,7 +43,7 @@ summary{min-height:44px;padding-top:12px;cursor:pointer}
 </head>
 <body><main>
 <header>
-<div><div class="kicker">Auto-Strategie · Tech-Punkte</div><h1>Tech Wars Web</h1></div>
+<div><div class="kicker">Auto-Strategie · Türme & Belagerung</div><h1>Tech Wars Web</h1></div>
 <div class="row"><button id="start">Match starten</button><button id="pause" disabled>Pause</button></div>
 </header>
 <div class="hud"><strong class="mint" id="you">Dein HQ: 180</strong><strong class="gold" id="gold">Gold: 120</strong><strong class="red" id="enemy">Bot-HQ: 180</strong></div>
@@ -48,21 +52,26 @@ summary{min-height:44px;padding-top:12px;cursor:pointer}
 <fieldset class="group"><legend>Bahn und Tech-Punkt</legend><div class="trio" id="lanes"></div></fieldset>
 <fieldset class="group"><legend id="build-title">Gebäude bauen</legend><div class="trio" id="builds"></div></fieldset>
 <fieldset class="group"><legend>Gebäude aufrüsten</legend><div id="upgrades"></div></fieldset>
+<details id="refit-menu"><summary>Gebäude umrüsten</summary>
+<div class="trio" id="refit-list"></div>
+<p id="refit-readout">Wähle ein Gebäude. Die nächste Welle fällt beim Umbau aus.</p>
+<div class="trio" id="refit-options"></div>
+</details>
 <p id="note" role="status">Starte ein Match gegen den Bot.</p>
 <details><summary>So spielst du</summary>
-Bau Gebäude auf einer Bahn. Sie schicken automatisch Truppen los. Steht nur dein Team am Tech-Punkt, eroberst du ihn. Halte den passenden Punkt, um ein einzelnes Gebäude aufzurüsten. Danach kommen neue Einheiten aus diesem Gebäude, auch wenn du den Punkt verlierst. Soldaten kontern Flieger, Flieger kontern Panzer, Panzer kontern Soldaten.
+Bau Gebäude auf einer Bahn. Sie schicken automatisch Truppen los. Steht nur dein Team am Tech-Punkt, eroberst du ihn. Halte den passenden Punkt, um ein einzelnes Gebäude aufzurüsten. Danach kommen neue Einheiten aus diesem Gebäude, auch wenn du den Punkt verlierst. Wachtürme verteidigen eine Bahn, schicken aber keine Einheiten. Die Werkstatt produziert Belagerer: stark gegen Türme, schwach gegen Truppen. Soldaten, Flieger und Türme treffen Luftziele, Panzer und Belagerer nicht. Beim Umrüsten bleibt der Bauplatz erhalten, aber die nächste Welle und das bisherige Upgrade gehen verloren.
 </details>
 </section>
-</main><script src="engine.js"></script><script>
+</main><script src="engine.js?v=tactics-1"></script><script>
 "use strict";
 const W=TechWars,$=id=>document.getElementById(id);
 const field=$("field"),ctx=field.getContext("2d"),narrow=matchMedia("(max-width: 599px)");
 const colors=["#8debc4","#ffa691"], neutral="#e4ba78";
 let game=W.create(), lane=1, running=false, started=false, prev=null, debt=0;
-let structureKey="";
+let structureKey="", refitKey="", refitId=null;
 const note=t=>$("note").textContent=t;
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
-function selectLane(i){lane=i;refresh();}
+function selectLane(i){if(lane!==i)refitId=null;lane=i;refresh();}
 const laneButtons=W.tech.map((t,i)=>{
   const button=document.createElement("button"), name=document.createElement("span"), state=document.createElement("small");
   name.textContent=t.name;button.append(name,state);button.onclick=()=>selectLane(i);
@@ -71,11 +80,12 @@ const laneButtons=W.tech.map((t,i)=>{
 const buildButtons=Object.entries(W.types).map(([k,t])=>{
   const button=document.createElement("button"), cost=document.createElement("small");
   cost.textContent=t.cost+" Gold";button.append(t.label,cost);
-  button.onclick=()=>{if(running&&W.build(game,0,lane,k))note(t.label+" gebaut. Erste Einheit in einer Sekunde.");refresh();};
-  $("builds").append(button);return {button,t};
+  if(k==="tower"||k==="siege"){const role=document.createElement("small");role.textContent=k==="tower"?"Verteidigt":"Knackt Türme";button.append(role);}
+  button.onclick=()=>{if(running&&W.build(game,0,lane,k))note(k==="tower"?"Wachturm gebaut. Er verteidigt diese Bahn.":t.label+" gebaut. Erste Einheit in einer Sekunde.");refresh();};
+  $("builds").append(button);return {button,t,k};
 });
 function restart(){
-  game=W.create();lane=1;running=started=true;debt=0;prev=null;structureKey="";
+  game=W.create();lane=1;running=started=true;debt=0;prev=null;structureKey="";refitKey="";refitId=null;
   note("Wähle eine Bahn und baue dein erstes Gebäude.");refresh();
 }
 $("start").onclick=restart;
@@ -102,7 +112,7 @@ function refresh(){
     put(state,pointState(game.points[i]));
   }
   put($("build-title"),"Bauen · "+buildings.length+" / 3 Plätze");
-  for(const {button,t} of buildButtons)button.disabled=!running||player.gold<t.cost||buildings.length>=3;
+  for(const {button,t,k} of buildButtons)button.disabled=!running||player.gold<t.cost||buildings.length>=3||(k==="tower"&&buildings.some(b=>b.type==="tower"||b.pending==="tower"));
   const key=lane+":"+buildings.map(b=>b.id).join(",");
   const upgradeBox=$("upgrades");
   if(key!==structureKey){
@@ -119,10 +129,49 @@ function refresh(){
   }
   if(buildings.length)for(const [i,b] of buildings.entries()){
     const button=upgradeBox.children[i], s=W.upgradeStatus(game,0,b.id), e=W.elite[b.type];
-    const reason=s==="done"?"Aktiv":s==="locked"?W.tech.find(t=>t.type===b.type).name+"-Tech nötig":s==="gold"?e.cost+" Gold nötig":e.cost+" Gold";
-    put(button,(i+1)+". "+W.types[b.type].label+" → "+e.name+" · "+reason);
+    const reason=s==="done"?"Aktiv":s==="locked"?W.tech.find(t=>t.type===b.type).name+"-Tech nötig":s==="gold"?e.cost+" Gold nötig":e?.cost+" Gold";
+    const title=(i+1)+". "+W.types[b.type].label;
+    put(button,b.pending?title+" · Umbau läuft":e?title+" → "+e.name+" · "+reason:title+(b.type==="tower"?" · "+Math.ceil(b.hp)+" LP":""));
     const disabled=String(!running||s!=="ready");
     if(button.getAttribute("aria-disabled")!==disabled)button.setAttribute("aria-disabled",disabled);
+  }
+  refreshRefit(buildings);
+}
+const refitButtons=Object.entries(W.types).map(([k,t])=>{
+  const button=document.createElement("button");
+  button.onclick=()=>{
+    if(running&&W.retool(game,0,refitId,k))note("Umbau zu "+t.label+" läuft.");
+    refresh();
+  };
+  button.textContent=t.label+" · "+W.retoolCost(k)+" G";
+  $("refit-options").append(button);
+  return {button,k};
+});
+function refreshRefit(buildings){
+  const key=buildings.map(b=>b.id).join(",");
+  const list=$("refit-list");
+  if(refitKey!==key){
+    refitKey=key;list.replaceChildren();
+    for(const b of buildings){
+      const button=document.createElement("button");
+      button.onclick=()=>{refitId=b.id;refresh();};
+      list.append(button);
+    }
+  }
+  const b=buildings.find(b=>b.id===refitId);
+  for(const [i,entry] of buildings.entries()){
+    const btn=list.children[i];
+    put(btn,(i+1)+". "+W.types[entry.type].label);
+    if(btn.getAttribute("aria-pressed")!==String(entry===b))btn.setAttribute("aria-pressed",String(entry===b));
+  }
+  put($("refit-readout"),b?.pending
+    ?"Umbau zu "+W.types[b.pending].label+": noch "+Math.max(0,Math.ceil(b.readyAt-game.time))+" s."
+    :b?"Umbau kostet Gold und pausiert die Produktion. Ein Upgrade bleibt nicht erhalten."
+      :buildings.length?"Wähle das Gebäude, das du umrüsten willst.":"Auf dieser Bahn steht noch kein Gebäude.");
+  $("refit-options").hidden=!b;
+  for(const {button,k} of refitButtons){
+    button.hidden=!!b&&b.type===k;
+    button.disabled=!running||!b||W.retoolStatus(game,0,b.id,k)!=="ready";
   }
 }
 function layout(){
@@ -155,6 +204,14 @@ function draw(){
     for(const [side,s] of game.sides.entries()){
       const [hx,hy]=point(side===0?68:832,i);
       rect(hx-13,hy-8,26,16,"#101a22");rect(hx-11,hy-4,22*s.hp/180,8,colors[side]);
+      const tower=s.buildings.find(b=>b.type==="tower"&&b.lane===i);
+      if(tower){
+        const [tx,ty]=point(W.towerX(side),i);
+        rect(tx-10,ty-10,20,20,"#101a22");
+        ctx.fillStyle=tower.pending?neutral:colors[side];ctx.font="bold 17px system-ui";
+        ctx.fillText(W.types.tower.icon,tx,ty+5);
+        rect(tx-10,ty+12,20*tower.hp/W.types.tower.hp,3,colors[side]);
+      }
     }
   }
   for(const u of game.units){
