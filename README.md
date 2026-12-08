@@ -10,16 +10,16 @@ Für einen lokalen Start `index.html` im Browser öffnen. Kein Build, keine Abh�
 
 1. Wähle eine von drei Bahnen und baue Produktionsgebäude. Sie schicken automatisch neue Einheiten los.
 2. Soldaten schlagen Flieger, Flieger schlagen Panzer, Panzer schlagen Soldaten.
-3. Überzahl am mittleren Relais erobert es. Wer es hält, kann seine Produktion einmal aufrüsten.
+3. Jede Bahn hat einen Tech-Punkt: Infanterie, Panzer oder Flug. Halte den passenden Punkt, um ein einzelnes Produktionsgebäude aufzurüsten. Stehen beide Teams am Punkt, ist er umkämpft. Bereits gekaufte Upgrades bleiben bei einem Verlust erhalten.
 4. Zerstöre das gegnerische Hauptquartier, bevor deins fällt.
 
-Erster Prototyp: Einzelspieler gegen einen Bot. Drei Bahnen und die Werte sind eigene Designentscheidungen, keine detailgetreue Kopie einer bestimmten Map-Version. Kein Online-Multiplayer.
+Aktuell: Einzelspieler gegen einen Bot. Im Handy-Hochformat läuft das Schlachtfeld von unten nach oben. Tippe auf eine Bahn oder deren Tech-Knopf; darunter kannst du bauen und einzelne Gebäude aufrüsten. Drei Bahnen und die Werte sind eigene Designentscheidungen, keine detailgetreue Kopie einer bestimmten Map-Version. Kein Online-Multiplayer.
 
 ## Aufbau
 
 - `index.html`: Benutzeroberfläche, Darstellung und Start der Simulation.
 - `engine.js`: deterministische Simulation als JavaScript ohne DOM-Abhängigkeit.
-- `engine.test.cjs`: Logiktests mit `node --test`.
+- `engine.test.cjs`, `portrait.test.cjs`: Logik- und Steuerungstests mit `node --test`.
 
 ## Hosting auf GitHub Pages
 

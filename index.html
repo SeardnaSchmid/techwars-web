@@ -1,99 +1,177 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tech Wars Web</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<title>Tech Wars Web</title>
 <style>
-:root{color-scheme:dark;--ink:#f3f5ed;--dim:#b3beb9;--mint:#91f0ca;--red:#ff987e;--gold:#ffce7f}
-*{box-sizing:border-box}body{margin:0;background:#111b20;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{width:min(960px,100%);margin:auto;padding:20px clamp(12px,4vw,36px)}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1;margin:7px 0}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--mint);font-size:.72rem;font-weight:800}p{margin:.5em 0;color:var(--dim)}
-header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;padding:10px 12px;background:#1a2930;border-radius:8px 8px 0 0}.gold{color:var(--gold)}.mint{color:var(--mint)}.red{color:var(--red)}
-canvas{display:block;width:100%;height:auto;background:#18262d}.toolbar{background:#1a2930;padding:12px;border-radius:0 0 8px 8px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-button{color:var(--ink);font:inherit;font-weight:650;border:1px solid #536a71;background:#22363e;border-radius:6px;padding:8px 11px;min-height:44px;cursor:pointer}button[aria-pressed=true]{color:#102822;background:var(--mint);border-color:var(--mint)}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#note{min-height:1.5em;margin:4px 0;color:var(--mint)}.key{font-size:.85rem}#start{color:#102822;background:var(--mint);border-color:var(--mint)}
-</style></head>
+:root{color-scheme:dark;--bg:#101a22;--panel:#192832;--edge:#38515a;--ink:#f4f4e9;--dim:#b7c5c6;--mint:#8debc4;--red:#ffa691;--gold:#ffcf80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif}
+main{width:min(920px,100%);margin:auto;padding:14px clamp(10px,3vw,26px) max(16px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:clamp(1.6rem,6.5vw,3rem);margin:0;line-height:1.04}
+.kicker{color:var(--mint);letter-spacing:.15em;font-size:.68rem;font-weight:800;text-transform:uppercase;margin-bottom:4px}
+.hud,.command{background:var(--panel);border:1px solid var(--edge)}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:4px;padding:8px 4px;border-radius:10px 10px 0 0;font-variant-numeric:tabular-nums;font-size:.9rem}
+.mint{color:var(--mint)}.red{color:var(--red)}.gold{color:var(--gold)}
+canvas{display:block;width:100%;height:clamp(280px,49vh,435px);background:#14212a;touch-action:manipulation}
+.command{padding:10px;border-radius:0 0 10px 10px}
+.group{margin:0 0 8px;min-width:0;padding:0;border:0}
+legend{font-size:.77rem;color:var(--dim);margin-bottom:5px;font-weight:650}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+button{color:var(--ink);background:#223741;border:1px solid #537078;border-radius:7px;min-width:0;min-height:44px;padding:6px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled,button[aria-disabled=true]{opacity:.60;cursor:not-allowed}
+button[aria-pressed=true],#start{color:#102822;background:var(--mint);border-color:var(--mint)}
+#start,#pause{padding-inline:10px;font-size:.9rem}
+.trio button small{display:block;font-size:.68rem;font-weight:550;overflow-wrap:anywhere}
+.trio button{font-size:clamp(.75rem,2.95vw,.95rem);overflow-wrap:anywhere}
+#upgrades{display:grid;gap:5px}
+#upgrades button{text-align:left;padding:7px 10px;font-size:.85rem}
+#note{margin:6px 0;color:var(--mint);font-size:.86rem;min-height:1.35em}
+details{margin-top:8px;font-size:.83rem;color:var(--dim)}
+summary{min-height:44px;padding-top:12px;cursor:pointer}
+@media (max-width:599px){canvas{height:clamp(225px,36vh,340px);height:clamp(225px,36dvh,340px)}}
+</style>
+</head>
 <body><main>
-<header><div><div class="eyebrow">Auto-Strategie · Prototyp 01</div><h1>Tech Wars Web</h1><p>Baue die Produktion. Deine Einheiten kämpfen selbst.</p></div><div class="row"><button id="start">Match starten</button><button id="pause" disabled>Pause</button></div></header>
-<div class="hud"><strong class="mint" id="you">Dein HQ: 180</strong><strong class="gold" id="gold">Gold: 120</strong><span id="relay">Relais: neutral</span><strong class="red" id="enemy">Bot-HQ: 180</strong></div>
-<canvas id="field" width="900" height="360" aria-label="Schlachtfeld mit drei Bahnen und dem Tech-Relais in der Mitte"></canvas>
-<section class="toolbar" aria-label="Produktion">
-<div class="row" id="lanes" aria-label="Bahn wählen"><button data-lane="0" aria-pressed="false">Oben</button><button data-lane="1" aria-pressed="true">Mitte</button><button data-lane="2" aria-pressed="false">Unten</button></div>
-<div class="row" id="builds"></div>
-<div id="note" role="status">Starte ein Match gegen den Bot.</div>
-<p class="key">● Soldaten schlagen ◆ Flieger, ◆ Flieger schlagen ■ Panzer, ■ Panzer schlagen ● Soldaten. Halte die Mitte für das Tech-Upgrade.</p>
+<header>
+<div><div class="kicker">Auto-Strategie · Tech-Punkte</div><h1>Tech Wars Web</h1></div>
+<div class="row"><button id="start">Match starten</button><button id="pause" disabled>Pause</button></div>
+</header>
+<div class="hud"><strong class="mint" id="you">Dein HQ: 180</strong><strong class="gold" id="gold">Gold: 120</strong><strong class="red" id="enemy">Bot-HQ: 180</strong></div>
+<canvas id="field" aria-label="Schlachtfeld mit drei Bahnen und einem Tech-Punkt je Bahn"></canvas>
+<section class="command" aria-label="Steuerung">
+<fieldset class="group"><legend>Bahn und Tech-Punkt</legend><div class="trio" id="lanes"></div></fieldset>
+<fieldset class="group"><legend id="build-title">Gebäude bauen</legend><div class="trio" id="builds"></div></fieldset>
+<fieldset class="group"><legend>Gebäude aufrüsten</legend><div id="upgrades"></div></fieldset>
+<p id="note" role="status">Starte ein Match gegen den Bot.</p>
+<details><summary>So spielst du</summary>
+Bau Gebäude auf einer Bahn. Sie schicken automatisch Truppen los. Steht nur dein Team am Tech-Punkt, eroberst du ihn. Halte den passenden Punkt, um ein einzelnes Gebäude aufzurüsten. Danach kommen neue Einheiten aus diesem Gebäude, auch wenn du den Punkt verlierst. Soldaten kontern Flieger, Flieger kontern Panzer, Panzer kontern Soldaten.
+</details>
 </section>
 </main><script src="engine.js"></script><script>
 "use strict";
-const W=TechWars,$=id=>document.getElementById(id), ctx=$("field").getContext("2d");
-const ys=[72,180,288], colors=["#91f0ca","#ff987e"];
-let game=W.create(), lane=1, running=false, started=false, notified=false, prev=0, debt=0;
+const W=TechWars,$=id=>document.getElementById(id);
+const field=$("field"),ctx=field.getContext("2d"),narrow=matchMedia("(max-width: 599px)");
+const colors=["#8debc4","#ffa691"], neutral="#e4ba78";
+let game=W.create(), lane=1, running=false, started=false, prev=null, debt=0;
+let structureKey="";
 const note=t=>$("note").textContent=t;
-const choiceButtons=[...$("lanes").querySelectorAll("button")];
-choiceButtons.forEach(b=>b.onclick=()=>{
-  lane=Number(b.dataset.lane);
-  choiceButtons.forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
-  refresh();
+const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
+function selectLane(i){lane=i;refresh();}
+const laneButtons=W.tech.map((t,i)=>{
+  const button=document.createElement("button"), name=document.createElement("span"), state=document.createElement("small");
+  name.textContent=t.name;button.append(name,state);button.onclick=()=>selectLane(i);
+  $("lanes").append(button);return {button,state};
 });
 const buildButtons=Object.entries(W.types).map(([k,t])=>{
-  const b=document.createElement("button");
-  b.textContent=t.icon+" "+t.label+" · "+t.cost;
-  b.onclick=()=>{if(running&&W.build(game,0,lane,k))note(t.label+" gebaut. Erste Einheit in einer Sekunde.");refresh();};
-  $("builds").append(b);return [b,t];
+  const button=document.createElement("button"), cost=document.createElement("small");
+  cost.textContent=t.cost+" Gold";button.append(t.label,cost);
+  button.onclick=()=>{if(running&&W.build(game,0,lane,k))note(t.label+" gebaut. Erste Einheit in einer Sekunde.");refresh();};
+  $("builds").append(button);return {button,t};
 });
-const up=document.createElement("button");
-up.textContent="Tech-Upgrade · 110";
-up.onclick=()=>{if(running&&W.upgrade(game,0))note("Tech-Upgrade aktiv. Neue Einheiten sind stärker.");refresh();};
-$("builds").append(up);
-$("start").onclick=()=>{
-  game=W.create(); running=started=true; notified=false;debt=0;
-  $("start").textContent="Neu starten";note("Wähle eine Bahn und baue dein erstes Gebäude.");refresh();
-};
-$("pause").onclick=()=>{if(started&&game.winner===null){running=!running;debt=0;note(running?"Match läuft.":"Match pausiert.");refresh();}};
-function refresh(){
-  const s=game.sides[0];
-  const count=s.buildings.filter(b=>b.lane===lane).length;
-  $("you").textContent="Dein HQ: "+Math.ceil(s.hp);
-  $("enemy").textContent="Bot-HQ: "+Math.ceil(game.sides[1].hp);
-  $("gold").textContent="Gold: "+Math.floor(s.gold);
-  $("relay").textContent="Relais: "+(game.owner===0?"deins":game.owner===1?"Gegner":"neutral");
-  $("pause").disabled=!started||game.winner!==null;
-  $("pause").textContent=running?"Pause":"Fortsetzen";
-  for(const [b,t] of buildButtons)b.disabled=!running||s.gold<t.cost||count>=3;
-  up.disabled=!running||game.owner!==0||s.gold<110||s.level>0;
-  up.textContent=s.level?"Tech-Upgrade aktiv":"Tech-Upgrade · 110";
+function restart(){
+  game=W.create();lane=1;running=started=true;debt=0;prev=null;structureKey="";
+  note("Wähle eine Bahn und baue dein erstes Gebäude.");refresh();
 }
+$("start").onclick=restart;
+$("pause").onclick=()=>{
+  if(!started||game.winner!==null)return;
+  running=!running;debt=0;prev=null;note(running?"Match läuft.":"Match pausiert.");refresh();
+};
+function pointState(p) {
+  if(p.contested) return "Umkämpft";
+  if(p.claiming===0) return "Eroberung";
+  if(p.claiming===1) return "Bot erobert";
+  return p.owner===0?"Deins":p.owner===1?"Gegner":"Neutral";
+}
+function refresh(){
+  const player=game.sides[0], buildings=player.buildings.filter(b=>b.lane===lane);
+  put($("you"),"Dein HQ: "+Math.ceil(player.hp));
+  put($("enemy"),"Bot-HQ: "+Math.ceil(game.sides[1].hp));
+  put($("gold"),"Gold: "+Math.floor(player.gold));
+  put($("start"),started?"Neu starten":"Match starten");
+  $("pause").disabled=!started||game.winner!==null;
+  put($("pause"),running||!started?"Pause":"Fortsetzen");
+  for(const [i,{button,state}] of laneButtons.entries()){
+    if(button.getAttribute("aria-pressed")!==String(i===lane))button.setAttribute("aria-pressed",String(i===lane));
+    put(state,pointState(game.points[i]));
+  }
+  put($("build-title"),"Bauen · "+buildings.length+" / 3 Plätze");
+  for(const {button,t} of buildButtons)button.disabled=!running||player.gold<t.cost||buildings.length>=3;
+  const key=lane+":"+buildings.map(b=>b.id).join(",");
+  const upgradeBox=$("upgrades");
+  if(key!==structureKey){
+    structureKey=key;upgradeBox.replaceChildren();
+    if(!buildings.length){const empty=document.createElement("span");empty.textContent="Auf dieser Bahn steht noch kein Gebäude.";upgradeBox.append(empty);}
+    for(const [i,b] of buildings.entries()){
+      const button=document.createElement("button");button.dataset.slot=String(i+1);
+      button.onclick=()=>{
+        if(running&&W.upgrade(game,0,b.id))note(W.elite[b.type].name+" kommt ab der nächsten Welle.");
+        refresh();
+      };
+      upgradeBox.append(button);
+    }
+  }
+  if(buildings.length)for(const [i,b] of buildings.entries()){
+    const button=upgradeBox.children[i], s=W.upgradeStatus(game,0,b.id), e=W.elite[b.type];
+    const reason=s==="done"?"Aktiv":s==="locked"?W.tech.find(t=>t.type===b.type).name+"-Tech nötig":s==="gold"?e.cost+" Gold nötig":e.cost+" Gold";
+    put(button,(i+1)+". "+W.types[b.type].label+" → "+e.name+" · "+reason);
+    const disabled=String(!running||s!=="ready");
+    if(button.getAttribute("aria-disabled")!==disabled)button.setAttribute("aria-disabled",disabled);
+  }
+}
+function layout(){
+  const w=field.clientWidth,h=field.clientHeight,vertical=narrow.matches;
+  const point=(x,lane)=>vertical
+    ?[w*(lane+.5)/3, h-14-(x/900)*(h-28)]
+    :[18+(x/900)*(w-36),h*(lane+.5)/3];
+  return {w,h,vertical,point};
+}
+field.addEventListener("click",event=>{
+  const b=field.getBoundingClientRect();
+  const fraction=narrow.matches?(event.clientX-b.left)/b.width:(event.clientY-b.top)/b.height;
+  selectLane(Math.min(2,Math.max(0,Math.floor(fraction*3))));
+});
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 function draw(){
-  rect(0,0,900,360,"#18262d");
-  ys.forEach((y,i)=>{
-    rect(76,y-39,748,78,i===lane?"#2b4248":"#22353b");
-    rect(76,y+33,748,2,i===lane?"#91f0ca":"#40575a");
-    ctx.font="bold 13px system-ui";ctx.fillStyle="#9fadae";ctx.fillText(["NORD","MITTE","SÜD"][i],24,y-49);
-  });
-  const relayColor=game.owner===null?"#e9c586":colors[game.owner];
-  ctx.strokeStyle=relayColor;ctx.lineWidth=2;ctx.strokeRect(408,142,84,76);
-  rect(413,147,74*Math.abs(game.relay),4,game.relay<0?colors[1]:colors[0]);
-  ctx.font="bold 12px system-ui";ctx.fillStyle=relayColor;ctx.fillText("RELAIS",430,211);
-  for(const [side,s] of game.sides.entries()){
-    const x=side===0?36:838;
-    rect(x,100,26,160,"#0e171c");rect(x+2,258-156*s.hp/180,22,156*s.hp/180,colors[side]);
-    for(let i=0;i<3;i++){
-      const b=s.buildings.filter(b=>b.lane===i);
-      ctx.font="bold 14px system-ui";ctx.fillStyle=colors[side];
-      ctx.fillText(b.map(p=>W.types[p.type].icon).join(" "),side===0?84:765,ys[i]-23);
+  const {w,h,vertical,point}=layout();
+  const dpr=Math.min(devicePixelRatio||1,2), pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(field.width!==pw||field.height!==ph){field.width=pw;field.height=ph;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);rect(0,0,w,h,"#14212a");
+  for(const [i,p] of game.points.entries()){
+    const [x,y]=point(450,i);
+    if(vertical)rect(i*w/3+3,10,w/3-6,h-20,i===lane?"#2d4950":"#22353f");
+    else rect(12,i*h/3+3,w-24,h/3-6,i===lane?"#2d4950":"#22353f");
+    const color=p.contested?neutral:p.owner===null?neutral:colors[p.owner];
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(x-16,y-16,32,32);
+    if(p.claiming!==null)rect(x-15,y+12,30*p.progress,4,colors[p.claiming]);
+    ctx.fillStyle=color;ctx.font="bold 11px system-ui";ctx.textAlign="center";
+    ctx.fillText(W.tech[i].name,x,y-22);
+    for(const [side,s] of game.sides.entries()){
+      const [hx,hy]=point(side===0?68:832,i);
+      rect(hx-13,hy-8,26,16,"#101a22");rect(hx-11,hy-4,22*s.hp/180,8,colors[side]);
     }
   }
   for(const u of game.units){
-    const y=ys[u.lane]+(u.type==="air"?-11:u.type==="tank"?9:0);
-    ctx.font="bold 22px system-ui";ctx.fillStyle=colors[u.side];
-    ctx.fillText(W.types[u.type].icon,u.x-8,y+7);
-    rect(u.x-7,y+11,16,2,"#101a1e");rect(u.x-7,y+11,16*u.hp/u.maxHp,2,colors[u.side]);
+    const t=W.unitSpec(u.type,u.upgraded),[px,py]=point(u.x,u.lane);
+    const offset=(u.type==="air"?-1:u.type==="tank"?1:0)*12+(u.side===0?-3:3);
+    const x=px+(vertical?offset:0),y=py+(vertical?0:offset);
+    ctx.font=(u.upgraded?"bold 18px":"bold 15px")+" system-ui";
+    ctx.fillStyle=colors[u.side];ctx.textAlign="center";ctx.fillText(t.icon,x,y+5);
+    rect(x-6,y+7,12,2,"#101a22");rect(x-6,y+7,12*u.hp/u.maxHp,2,colors[u.side]);
   }
 }
 function frame(now){
   if(running){
-    debt+=Math.min(.10,(now-prev)/1000);
-    while(debt>=.05 && game.winner===null){W.step(game,.05);debt-=.05;}
-    if(game.winner!==null&&!notified){
-      running=false;notified=true;
+    debt+=prev===null?0:Math.min(.10,(now-prev)/1000);
+    while(debt>=.05&&game.winner===null){W.step(game,.05);debt-=.05;}
+    if(game.winner!==null){
+      running=false;
       note(game.winner===0?"Sieg! Das Bot-HQ ist gefallen.":game.winner===1?"Niederlage. Dein HQ wurde zerstört.":"Unentschieden. Beide HQs sind gefallen.");
     }
     refresh();
@@ -101,4 +179,5 @@ function frame(now){
   prev=now;draw();requestAnimationFrame(frame);
 }
 refresh();requestAnimationFrame(frame);
-</script></body></html>
+</script>
+</body></html>
