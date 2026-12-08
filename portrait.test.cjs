@@ -1,77 +1,42 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-const engine = require("./engine.js");
-
-class Element {
-  constructor() {
-    this.children = []; this.attributes = {}; this.dataset = {};
-    this.handlers = {}; this.clientWidth = 360; this.clientHeight = 280;
-    this.textContent = ""; this.disabled = false;
-  }
-  append(...children) { this.children.push(...children); }
-  replaceChildren() { this.children = []; }
-  addEventListener(name, callback) { this.handlers[name] = callback; }
-  setAttribute(name, value) { this.attributes[name] = value; }
-  getAttribute(name) { return this.attributes[name]; }
-  click() { if (!this.disabled) this.onclick?.(); }
-  getContext() { return { setTransform(){},fillRect(){},strokeRect(){},fillText(){} }; }
-  getBoundingClientRect() { return { left:0,top:0,width:this.clientWidth,height:this.clientHeight }; }
+"use strict";
+const vm=require("node:vm"), fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict"), test=require("node:test");
+const W=require("./engine.js");
+class El {
+ constructor(){this.children=[];this.attrs={};this.textContent="";this.disabled=false;this.hidden=false;this.clientWidth=390;this.clientHeight=185;}
+ append(...nodes){this.children.push(...nodes);}
+ focus(){this.focused=true;}
+ setAttribute(k,v){this.attrs[k]=v;}
+ getAttribute(k){return this.attrs[k];}
+ click(){if(!this.disabled)this.onclick?.();}
+ getContext(){return new Proxy({},{get:(_,p)=>typeof p==="string"?()=>{}:undefined,set:()=>true});}
 }
-
-function loadPortrait() {
-  const elements = new Map();
-  const el = (id) => {
-    if (!elements.has(id)) elements.set(id,new Element());
-    return elements.get(id);
-  };
-  const ctx=vm.createContext({
-    TechWars:engine, document:{getElementById:el,createElement:()=>new Element()},
-    matchMedia:()=>({matches:true}), devicePixelRatio:2, requestAnimationFrame:()=>{}
-  });
-  const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script,ctx);
-  return {el,run:(s)=>vm.runInContext(s,ctx)};
+function display(){
+ const els=new Map(),$=id=>{if(!els.has(id))els.set(id,new El());return els.get(id);};
+ let next=null,now=0;
+ const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ vm.runInNewContext(script,{Engpass:W,document:{getElementById:$,createElement:()=>new El(),addEventListener(){}},
+  devicePixelRatio:2,window:{},matchMedia:()=>({matches:true}),requestAnimationFrame:cb=>{next=cb;}});
+ const advance=(s)=>{const end=now+s*1000;while(now<end){now+=50;next(now);}};
+ return {el:$,advance};
 }
-
-test("Hochformat: auf eine Bahn tippen, bauen und nach Eroberung gezielt aufrüsten",()=>{
-  const {el,run}=loadPortrait();
-  assert.ok(el("builds").children.every(b=>b.disabled));
-  el("start").click();
-  el("field").handlers.click({clientX:35,clientY:120});
-  assert.equal(el("lanes").children[0].getAttribute("aria-pressed"),"true");
-  assert.ok(run("layout().point(800,0)[1] < layout().point(100,0)[1]"));
-  el("builds").children[0].click();
-  assert.equal(el("gold").textContent,"Gold: 60");
-  const upgrade=el("upgrades").children[0];
-  assert.match(upgrade.textContent,/Infanterie-Tech nötig/);
-  upgrade.click();
-  assert.equal(el("gold").textContent,"Gold: 60");
-  run("game.points[0].owner=0; game.sides[0].gold=140; refresh()");
-  assert.equal(upgrade.getAttribute("aria-disabled"),"false");
-  assert.equal(el("lanes").children[0].children[1].textContent,"Deins");
-  upgrade.click();
-  assert.match(upgrade.textContent,/Aktiv/);
-  assert.match(el("note").textContent,/Gardist/);
-  assert.equal(el("gold").textContent,"Gold: 40");
-  assert.equal(run("game.sides[0].buildings[0].upgraded"),true);
-  el("pause").click(); assert.equal(el("pause").textContent,"Fortsetzen");
-  el("start").click(); assert.equal(el("gold").textContent,"Gold: 120");
-  assert.ok(el("builds").children.every(b=>!b.disabled));
-});
-
-test("Hochformat: belegten Bauplatz antippen und Produktion umrüsten",()=>{
-  const {el,run}=loadPortrait();
-  el("start").click();el("builds").children[0].click();
-  el("refit-list").children[0].click();
-  const siege=el("refit-options").children.find(b=>b.textContent.includes("Werkstatt"));
-  assert.equal(siege.disabled,false);
-  siege.click();assert.match(el("refit-readout").textContent,/Umbau zu Werkstatt/);
-  assert.match(el("upgrades").children[0].textContent,/Umbau läuft/);
-  assert.equal(el("gold").textContent,"Gold: 5");
-  run("while(game.time<6) W.step(game,.05); refresh()");
-  assert.match(el("refit-list").children[0].textContent,/Werkstatt/);
+test("Handy-Bedienfolge: Kauf, Meldung, Welle, Pause, Verkauf, Partieende und Revanche",()=>{
+ const {el,advance}=display();
+ assert.equal(el("start").disabled,false);
+ el("start").click();el("offers").children[0].click();
+ assert.equal(el("cash").textContent,"100");assert.match(el("next").textContent,/1 Wächter/);
+ el("slots").children[1].click();el("offers").children[1].click();
+ assert.match(el("note").textContent,/fehlen 50/);assert.equal(el("cash").textContent,"100");
+ advance(30.1);
+ assert.match(el("last").textContent,/1 Wächter/);
+ el("pause").click();const time=el("clock").textContent;
+ advance(2);assert.equal(el("clock").textContent,time);
+ el("pause").click();el("slots").children[0].click();assert.match(el("sell").textContent,/\+50/);
+ el("sell").click();assert.match(el("next").textContent,/keine Einheiten/);
+ advance(250);assert.equal(el("result").hidden,false);assert.equal(el("outcome").textContent,"Niederlage");
+ assert.match(el("reason").textContent,/Dein HQ ist gefallen/);
+ el("rematch").click();assert.equal(el("result").hidden,true);
+ assert.equal(el("clock").textContent,"12:00");assert.equal(el("countdown").textContent,"0:30");
+ assert.equal(el("cash").textContent,"200");assert.equal(el("player").textContent,"1.000");assert.equal(el("bot").textContent,"1.000");
+ assert.ok(el("slots").children.every(btn=>btn.children[0].textContent.includes("Frei")));
 });
