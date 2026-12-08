@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:clamp(190px,32vw,315px)}
 .panel,details{margin-top:11px;padding:11px;background:linear-gradient(150deg,#242d27,#1b2220);border:1px solid var(--edge);border-radius:11px}
 .slots,.offers{display:grid;gap:6px;margin:8px 0}.slots{grid-template-columns:repeat(8,minmax(0,1fr))}.offers{grid-template-columns:repeat(3,minmax(0,1fr))}
 .slots button,.offers button{min-width:0;font-size:.82rem;overflow-wrap:anywhere;padding:7px 4px}
-.slots button{background:#1b2420;border-style:dashed;font-variant-numeric:tabular-nums}
+.slots button{min-height:49px;background:#1b2420;border-style:dashed;font-variant-numeric:tabular-nums}
 .slots button[data-type]:not([data-type=""]){background:#2c3c32;border-style:solid}
 .slots button[aria-pressed=true]{outline:1px solid var(--us);outline-offset:-2px;border-color:var(--us);background:#263b32;color:#e5fff5}
 .slots button[aria-pressed=true]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -94,6 +94,7 @@ canvas{display:block;width:100%;height:clamp(190px,32vw,315px)}
 const W=Engpass,$=id=>document.getElementById(id);
 const canvas=$("field"),ctx=canvas.getContext("2d"),fmt=new Intl.NumberFormat("de-DE");
 const us="#91efd2",them="#ffc17e",sideColors=[us,them], narrow=matchMedia("(max-width: 680px)");
+const slotNames={guard:"Wache",pulse:"Impuls",ranged:"Fern"};
 let game=W.create(),selected=0,last=null,debt=0,speed=1,muted=false,audio=null;
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const time=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
@@ -151,14 +152,16 @@ function paintHud(){
  put($("countdown"),game.phase==="ended"?"–":time(Math.ceil((W.WAVE-game.tick%W.WAVE)/W.HZ)));
  put($("next"),"Deine nächste Welle: "+summary(W.preview(game,0)));
  put($("last"),"Letzte Bot-Welle: "+(game.wave?summary(game.lastWave[1]):"noch keine"));
- $("start").disabled=active;$("start").hidden=game.phase==="ended";
+ $("start").disabled=active;$("start").hidden=game.phase!=="ready";
  $("pause-tag").hidden=game.phase!=="paused";
  $("pause").disabled=!active;put($("pause"),game.phase==="paused"?"Fortsetzen":"Pause");
  $("build-area").hidden=game.phase==="ended";
  for(const [i,{btn,title,sub}] of slotButtons.entries()){
   const entry=s.slots[i];
   const role=entry?.type||"";if(btn.getAttribute("data-type")!==role)btn.setAttribute("data-type",role);
-  put(title,(i+1)+" "+(entry?W.TYPES[entry.type].building:"Frei"));
+  const label="Platz "+(i+1)+": "+(entry?W.TYPES[entry.type].building:"frei");
+  if(btn.getAttribute("aria-label")!==label)btn.setAttribute("aria-label",label);
+  put(title,(i+1)+" "+(entry?slotNames[entry.type]:"Frei"));
   put(sub,entry?(entry.upgraded?"Stufe 2":"Stufe 1"):"Bauplatz");
   const val=String(i===selected);if(btn.getAttribute("aria-pressed")!==val)btn.setAttribute("aria-pressed",val);
  }
@@ -166,7 +169,7 @@ function paintHud(){
  offerButtons.forEach(btn=>btn.disabled=!live);
  if(b){
   const t=W.TYPES[b.type];
-  put($("slot-info"),"Platz "+(selected+1)+" · "+t.symbol+" "+t.unit+" · "+fmt.format(t.hp*(b.upgraded?1.5:1))+" LP pro neuer Einheit · Stufe "+(b.upgraded?2:1)+".");
+  put($("slot-info"),"Platz "+(selected+1)+" · "+t.building+" · "+t.symbol+" "+t.unit+" · "+fmt.format(t.hp*(b.upgraded?1.5:1))+" LP pro neuer Einheit · Stufe "+(b.upgraded?2:1)+".");
   put($("upgrade"),b.upgraded?"Ausgebaut (+50 % LP)":"Ausbauen · 100 | +50 % LP");
   put($("sell"),"Verkaufen · +"+fmt.format(b.invested/2));
  }else put($("slot-info"),"Platz "+(selected+1)+" ist frei. Wähle ein Gebäude.");
