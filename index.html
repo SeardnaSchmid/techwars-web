@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tech Wars Web</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f5ed;--dim:#b3beb9;--mint:#91f0ca;--red:#ff987e;--gold:#ffce7f}
+*{box-sizing:border-box}body{margin:0;background:#111b20;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(960px,100%);margin:auto;padding:20px clamp(12px,4vw,36px)}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1;margin:7px 0}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--mint);font-size:.72rem;font-weight:800}p{margin:.5em 0;color:var(--dim)}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;padding:10px 12px;background:#1a2930;border-radius:8px 8px 0 0}.gold{color:var(--gold)}.mint{color:var(--mint)}.red{color:var(--red)}
+canvas{display:block;width:100%;height:auto;background:#18262d}.toolbar{background:#1a2930;padding:12px;border-radius:0 0 8px 8px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+button{color:var(--ink);font:inherit;font-weight:650;border:1px solid #536a71;background:#22363e;border-radius:6px;padding:8px 11px;min-height:44px;cursor:pointer}button[aria-pressed=true]{color:#102822;background:var(--mint);border-color:var(--mint)}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#note{min-height:1.5em;margin:4px 0;color:var(--mint)}.key{font-size:.85rem}#start{color:#102822;background:var(--mint);border-color:var(--mint)}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">Auto-Strategie · Prototyp 01</div><h1>Tech Wars Web</h1><p>Baue die Produktion. Deine Einheiten kämpfen selbst.</p></div><div class="row"><button id="start">Match starten</button><button id="pause" disabled>Pause</button></div></header>
+<div class="hud"><strong class="mint" id="you">Dein HQ: 180</strong><strong class="gold" id="gold">Gold: 120</strong><span id="relay">Relais: neutral</span><strong class="red" id="enemy">Bot-HQ: 180</strong></div>
+<canvas id="field" width="900" height="360" aria-label="Schlachtfeld mit drei Bahnen und dem Tech-Relais in der Mitte"></canvas>
+<section class="toolbar" aria-label="Produktion">
+<div class="row" id="lanes" aria-label="Bahn wählen"><button data-lane="0" aria-pressed="false">Oben</button><button data-lane="1" aria-pressed="true">Mitte</button><button data-lane="2" aria-pressed="false">Unten</button></div>
+<div class="row" id="builds"></div>
+<div id="note" role="status">Starte ein Match gegen den Bot.</div>
+<p class="key">● Soldaten schlagen ◆ Flieger, ◆ Flieger schlagen ■ Panzer, ■ Panzer schlagen ● Soldaten. Halte die Mitte für das Tech-Upgrade.</p>
+</section>
+</main><script src="engine.js"></script><script>
+"use strict";
+const W=TechWars,$=id=>document.getElementById(id), ctx=$("field").getContext("2d");
+const ys=[72,180,288], colors=["#91f0ca","#ff987e"];
+let game=W.create(), lane=1, running=false, started=false, notified=false, prev=0, debt=0;
+const note=t=>$("note").textContent=t;
+const choiceButtons=[...$("lanes").querySelectorAll("button")];
+choiceButtons.forEach(b=>b.onclick=()=>{
+  lane=Number(b.dataset.lane);
+  choiceButtons.forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
+  refresh();
+});
+const buildButtons=Object.entries(W.types).map(([k,t])=>{
+  const b=document.createElement("button");
+  b.textContent=t.icon+" "+t.label+" · "+t.cost;
+  b.onclick=()=>{if(running&&W.build(game,0,lane,k))note(t.label+" gebaut. Erste Einheit in einer Sekunde.");refresh();};
+  $("builds").append(b);return [b,t];
+});
+const up=document.createElement("button");
+up.textContent="Tech-Upgrade · 110";
+up.onclick=()=>{if(running&&W.upgrade(game,0))note("Tech-Upgrade aktiv. Neue Einheiten sind stärker.");refresh();};
+$("builds").append(up);
+$("start").onclick=()=>{
+  game=W.create(); running=started=true; notified=false;debt=0;
+  $("start").textContent="Neu starten";note("Wähle eine Bahn und baue dein erstes Gebäude.");refresh();
+};
+$("pause").onclick=()=>{if(started&&game.winner===null){running=!running;debt=0;note(running?"Match läuft.":"Match pausiert.");refresh();}};
+function refresh(){
+  const s=game.sides[0];
+  const count=s.buildings.filter(b=>b.lane===lane).length;
+  $("you").textContent="Dein HQ: "+Math.ceil(s.hp);
+  $("enemy").textContent="Bot-HQ: "+Math.ceil(game.sides[1].hp);
+  $("gold").textContent="Gold: "+Math.floor(s.gold);
+  $("relay").textContent="Relais: "+(game.owner===0?"deins":game.owner===1?"Gegner":"neutral");
+  $("pause").disabled=!started||game.winner!==null;
+  $("pause").textContent=running?"Pause":"Fortsetzen";
+  for(const [b,t] of buildButtons)b.disabled=!running||s.gold<t.cost||count>=3;
+  up.disabled=!running||game.owner!==0||s.gold<110||s.level>0;
+  up.textContent=s.level?"Tech-Upgrade aktiv":"Tech-Upgrade · 110";
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function draw(){
+  rect(0,0,900,360,"#18262d");
+  ys.forEach((y,i)=>{
+    rect(76,y-39,748,78,i===lane?"#2b4248":"#22353b");
+    rect(76,y+33,748,2,i===lane?"#91f0ca":"#40575a");
+    ctx.font="bold 13px system-ui";ctx.fillStyle="#9fadae";ctx.fillText(["NORD","MITTE","SÜD"][i],24,y-49);
+  });
+  const relayColor=game.owner===null?"#e9c586":colors[game.owner];
+  ctx.strokeStyle=relayColor;ctx.lineWidth=2;ctx.strokeRect(408,142,84,76);
+  rect(413,147,74*Math.abs(game.relay),4,game.relay<0?colors[1]:colors[0]);
+  ctx.font="bold 12px system-ui";ctx.fillStyle=relayColor;ctx.fillText("RELAIS",430,211);
+  for(const [side,s] of game.sides.entries()){
+    const x=side===0?36:838;
+    rect(x,100,26,160,"#0e171c");rect(x+2,258-156*s.hp/180,22,156*s.hp/180,colors[side]);
+    for(let i=0;i<3;i++){
+      const b=s.buildings.filter(b=>b.lane===i);
+      ctx.font="bold 14px system-ui";ctx.fillStyle=colors[side];
+      ctx.fillText(b.map(p=>W.types[p.type].icon).join(" "),side===0?84:765,ys[i]-23);
+    }
+  }
+  for(const u of game.units){
+    const y=ys[u.lane]+(u.type==="air"?-11:u.type==="tank"?9:0);
+    ctx.font="bold 22px system-ui";ctx.fillStyle=colors[u.side];
+    ctx.fillText(W.types[u.type].icon,u.x-8,y+7);
+    rect(u.x-7,y+11,16,2,"#101a1e");rect(u.x-7,y+11,16*u.hp/u.maxHp,2,colors[u.side]);
+  }
+}
+function frame(now){
+  if(running){
+    debt+=Math.min(.10,(now-prev)/1000);
+    while(debt>=.05 && game.winner===null){W.step(game,.05);debt-=.05;}
+    if(game.winner!==null&&!notified){
+      running=false;notified=true;
+      note(game.winner===0?"Sieg! Das Bot-HQ ist gefallen.":game.winner===1?"Niederlage. Dein HQ wurde zerstört.":"Unentschieden. Beide HQs sind gefallen.");
+    }
+    refresh();
+  }
+  prev=now;draw();requestAnimationFrame(frame);
+}
+refresh();requestAnimationFrame(frame);
+</script></body></html>
