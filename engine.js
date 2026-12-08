@@ -102,7 +102,7 @@ function resolveCombat(g){
       if(unitInRange){
         hurt(target,s.damage);
         if(u.type==="pulse")for(const v of living)if(v.side===foe&&v!==target&&Math.abs(v.pos-target.pos)<=2*SCALE)hurt(v,s.damage);
-        effects.push({from:u.pos,to:target.pos,side:u.side,type:u.type,tick:g.tick});
+        effects.push({from:u.pos,to:target.pos,targetType:target.type,side:u.side,type:u.type,tick:g.tick});
       }else{
         hqDamage[foe]+=s.damage;
         effects.push({from:u.pos,to:HQ[foe],side:u.side,type:u.type,tick:g.tick});

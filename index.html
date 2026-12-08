@@ -6,45 +6,66 @@
 <meta name="theme-color" content="#101a22">
 <title>Engpass 60</title>
 <style>
-:root{color-scheme:dark;--bg:#101820;--panel:#192832;--edge:#47616b;--ink:#f7f4e9;--muted:#b9c9cd;--us:#91efd2;--them:#ffc17e;--gold:#ffdf8a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif}
-main{width:min(980px,100%);margin:auto;padding:14px clamp(10px,4vw,36px) max(16px,env(safe-area-inset-bottom))}
-header,.panel-head,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-header{margin-bottom:10px}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1;margin:0}h2{font-size:1.04rem;margin:0}
-.kicker{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--us);font-weight:750;margin:0 0 5px}
-button{color:inherit;background:#253a44;border:1px solid #58737b;border-radius:7px;min-height:44px;padding:7px 10px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}
-button:hover{background:#324c56}button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
-button[aria-pressed=true],.primary{color:#102a23;background:var(--us);border-color:var(--us)}
-[hidden]{display:none!important}.subtle{font-size:.86rem;color:var(--muted)}
-.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;padding:8px 4px;background:var(--panel);border:1px solid var(--edge);border-radius:8px 8px 0 0;font-variant-numeric:tabular-nums}
-.hud span{display:block;color:var(--muted);font-size:.71rem}.hud strong{font-size:1.11rem}.hud div:first-child strong{color:var(--us)}.hud div:nth-child(2) strong{color:var(--them)}#cash{color:var(--gold)}
-canvas{display:block;width:100%;height:clamp(150px,29vh,235px);background:#14212a}
-.wave{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;padding:8px;background:#20313a;border-radius:0 0 8px 8px;font-size:.81rem}
-.wave strong{color:var(--us)}.wave span{color:var(--muted)}
-.panel,details{margin-top:10px;padding:10px;background:var(--panel);border:1px solid var(--edge);border-radius:8px}
-.slots,.offers{display:grid;gap:6px;margin:8px 0}.slots{grid-template-columns:repeat(8,minmax(0,1fr))}.offers{grid-template-columns:repeat(3,minmax(0,1fr))}
-.slots button,.offers button{min-width:0;font-size:.84rem;overflow-wrap:anywhere;padding:7px 4px}.slots small,.offers small{display:block;font-weight:500;font-size:.71rem;line-height:1.18}
-.actions{justify-content:flex-start}.actions button{font-size:.84rem}
-#slot-info{margin:5px 0;font-size:.84rem}#note{margin:8px 0 0;min-height:1.5em;color:var(--us);font-size:.85rem}#note.error{color:var(--them)}
-#result{border-color:var(--us)}#result p{margin:5px 0 8px}summary{cursor:pointer;min-height:32px;font-weight:730;padding:6px 0}details p{margin:5px 0 10px}details ul{padding-left:22px}
-@media(max-width:680px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}canvas{height:clamp(158px,25vh,214px);height:clamp(158px,25dvh,214px)}.hud strong{font-size:.98rem}.hud span{font-size:.64rem}}
+:root{color-scheme:dark;--bg:#141813;--panel:#20251e;--edge:#41483a;--ink:#f6f2de;--muted:#bbc2ad;--us:#92e0c9;--them:#ff9e74;--gold:#ffda78;--acid:#d5ee83}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 12%,#2c3429 0,transparent 58%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(1160px,100%);margin:auto;padding:20px clamp(14px,4vw,48px) max(24px,env(safe-area-inset-bottom))}
+header,.panel-head,.actions,.wave,.map-tag,.brand{display:flex;align-items:center;gap:12px}
+header,.panel-head,.wave{justify-content:space-between}
+header{margin-bottom:16px;flex-wrap:wrap}
+.brand{gap:14px}.insignia{width:42px;height:40px;background:var(--acid);clip-path:polygon(0 96%,30% 4%,58% 4%,28% 96%,41% 96%,70% 4%,100% 4%,70% 96%)}
+h1,h2,.map-tag,.hud strong{font-family:"Arial Narrow","Avenir Next Condensed",system-ui,sans-serif}
+h1{font-size:clamp(34px,4.2vw,55px);font-weight:850;letter-spacing:-.07em;line-height:1;margin:0}
+h1 i{font-style:normal;color:var(--acid)}h2{font-size:1.28rem;letter-spacing:-.035em;margin:0}
+.kicker,.subtle,.hud span,.map-tag,#wave-index{font:650 .69rem/1.25 ui-monospace,monospace;letter-spacing:.055em}
+.kicker{margin:0 0 4px;color:var(--muted);text-transform:uppercase;font-size:.61rem}
+button{color:inherit;background:#2c3329;border:1px solid #525b49;border-radius:4px;min-height:44px;padding:8px 13px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}
+button:hover:enabled{background:#374131;border-color:#a2ab8c}button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}.actions{gap:6px;flex-wrap:wrap}.actions button{font-size:.84rem}
+.primary,.primary:hover:enabled{background:var(--acid);color:#182213;border-color:var(--acid)}.primary:disabled{opacity:.58}
+[hidden]{display:none!important}.subtle{color:var(--muted)}
+.arena{overflow:hidden;border:1px solid #545b47;border-radius:7px;background:#1a201a}
+.map{position:relative;background:#635e47 url("canyon.webp") center center/cover no-repeat;isolation:isolate}
+.map::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 24px 36px -24px #151b12,inset 0 -28px 32px -28px #151b12}
+.map-tag,#wave-index{position:absolute;z-index:1;top:10px;padding:6px 9px;background:#172018e8;border:1px solid #aeb3916b;border-radius:3px;color:#f5f4dd;pointer-events:none}
+.map-tag{left:10px;text-transform:uppercase;gap:7px}.map-tag::before{content:"";width:8px;height:8px;border:1px solid var(--acid);transform:rotate(45deg)}#wave-index{right:10px;color:var(--acid);font-variant-numeric:tabular-nums}
+canvas#field{display:block;width:100%;height:clamp(220px,27vw,316px)}
+.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--edge);background:#22291f;font-variant-numeric:tabular-nums}
+.hud div{padding:10px clamp(6px,1.8vw,22px);min-width:0}.hud div+div{border-left:1px solid var(--edge)}
+.hud span{display:block;color:var(--muted);margin-bottom:1px}.hud strong{font-size:clamp(1.05rem,2.2vw,1.55rem);line-height:1.18}
+#player{color:var(--us)}#bot{color:var(--them)}#cash{color:var(--gold)}
+.wave{flex-wrap:wrap;gap:3px 14px;padding:9px 14px;border-top:1px solid var(--edge);font-size:.76rem}.wave strong{color:var(--us)}.wave span{color:var(--muted)}
+.panel,details{margin-top:14px;padding:15px 18px;background:var(--panel);border:1px solid var(--edge);border-radius:7px}
+.panel-head{align-items:baseline}.slots,.offers{display:grid;gap:7px;margin:10px 0}.slots{grid-template-columns:repeat(8,minmax(0,1fr))}.offers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.slots button,.offers button{min-width:0;text-align:left}.slots button{padding:6px 8px;font-size:.78rem;line-height:1.15;background:#1c211b;border-style:dashed}
+.slots button[data-built=true]{border-style:solid}.slots button[aria-pressed=true]{border:1px solid var(--acid);background:#35402b;box-shadow:inset 3px 0 var(--acid)}
+.slots small,.offers small{display:block;font-weight:500;line-height:1.25;color:var(--muted)}.slots small{font-size:.68rem;margin-top:3px}
+.offers button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-content:center;gap:2px 8px;padding:9px;font-size:.85rem}
+.offers button:disabled{opacity:.8}.offer-icon{grid-row:span 2;width:38px;height:38px;align-self:center;background:#18211c;border:1px solid #435345;border-radius:4px}
+.offers small{font-size:.72rem}#slot-info,#note{font-size:.83rem;margin:6px 0;min-height:1.3em}#slot-info{font-family:inherit;letter-spacing:normal}
+#note{margin-bottom:0;color:var(--us)}#note.error{color:var(--them)}
+#result{border-left:4px solid var(--acid)}#result p{margin:4px 0 11px}details{background:transparent;padding:4px 14px}summary{cursor:pointer;min-height:40px;padding:9px 0;font-weight:650}details p{margin:5px 0 10px}details ul{padding-left:22px}
+@media(max-width:700px){main{padding-top:12px}header{gap:10px;margin-bottom:12px}.insignia{width:29px;height:30px}.brand{gap:9px}.slots{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:11px}.offers{gap:5px}.offers button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:7px;font-size:.78rem}.offer-icon{align-self:flex-start;width:30px;height:30px}.offers small{font-size:.69rem}canvas#field{height:clamp(188px,28vh,245px)}.hud span{font-size:.59rem;letter-spacing:0}.hud div{padding:7px 5px}.wave{padding:6px 8px}}
+@media(max-width:420px){main{padding-inline:9px}.actions button{padding-inline:9px}.panel-head{gap:6px}.slots{gap:4px}.slots button{padding:5px}.offers button{overflow-wrap:anywhere}.subtle{font-size:.64rem}}
 </style>
 </head>
 <body><main>
 <header>
- <div><p class="kicker">Einspurstrategie · Du gegen den Bot</p><h1>Engpass 60</h1></div>
+ <div class="brand"><span class="insignia" aria-hidden="true"></span><div><p class="kicker">Einspurstrategie · Du gegen den Bot</p><h1>Engpass <i>60</i></h1></div></div>
  <div class="actions">
   <button class="primary" id="start">Partie starten</button><button id="pause" disabled>Pause</button>
   <button id="speed" aria-label="Spieltempo: 1-fach">1×</button><button id="audio" aria-pressed="true">Ton</button>
  </div>
 </header>
+<div class="arena"><div class="map"><span class="map-tag">Canyonbrücke</span><span id="wave-index">Bereit</span>
+<canvas id="field" aria-label="Kampfweg mit deinem Hauptquartier und dem Hauptquartier des Bots"></canvas></div>
 <section class="hud" aria-label="Spielstand">
  <div><span>Dein HQ</span><strong id="player">1.000</strong></div><div><span>Bot-HQ</span><strong id="bot">1.000</strong></div>
  <div><span>Ressourcen</span><strong id="cash">200</strong></div><div><span>Restzeit</span><strong id="clock">12:00</strong></div>
  <div><span>Nächste Welle</span><strong id="countdown">0:30</strong></div>
 </section>
-<canvas id="field" aria-label="Kampfweg mit deinem Hauptquartier und dem Hauptquartier des Bots"></canvas>
-<div class="wave"><strong id="next">Deine nächste Welle: keine Einheiten</strong><span id="last">Letzte Bot-Welle: noch keine</span></div>
+
+<div class="wave"><strong id="next">Deine nächste Welle: keine Einheiten</strong><span id="last">Letzte Bot-Welle: noch keine</span></div></div>
 <section class="panel" id="result" hidden aria-labelledby="outcome">
  <h2 tabindex="-1" id="outcome"></h2><p id="reason"></p><button id="rematch" class="primary">Revanche starten</button>
 </section>
@@ -66,7 +87,7 @@ canvas{display:block;width:100%;height:clamp(150px,29vh,235px);background:#14212
 "use strict";
 const W=Engpass,$=id=>document.getElementById(id);
 const canvas=$("field"),ctx=canvas.getContext("2d"),fmt=new Intl.NumberFormat("de-DE");
-const us="#91efd2",them="#ffc17e",sideColors=[us,them], narrow=matchMedia("(max-width: 680px)");
+const us="#83f4d0",them="#ff9a79",sideColors=[us,them], narrow=matchMedia("(max-width: 680px)");
 let game=W.create(),selected=0,last=null,debt=0,speed=1,muted=false,audio=null;
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const time=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
@@ -91,7 +112,10 @@ const slotButtons=Array.from({length:8},(_,i)=>{
 });
 const offerButtons=W.KEYS.map(k=>{
  const s=W.TYPES[k],b=document.createElement("button"),sub=document.createElement("small");
- b.textContent=s.building+" · "+s.cost;
+ const icon=document.createElement("canvas"),label=document.createElement("span");
+ icon.width=76;icon.height=76;icon.className="offer-icon";icon.setAttribute("aria-hidden","true");
+ drawUnit(icon.getContext("2d"),k,38,38,0,2.6);
+ label.textContent=s.building+" · "+s.cost;b.append(icon,label);
  sub.textContent=s.symbol+" "+s.unit+" · "+s.role;b.append(sub);
  b.onclick=()=>act("buy",k);$("offers").append(b);return b;
 });
@@ -121,6 +145,8 @@ function paintHud(){
  put($("player"),fmt.format(s.hp));put($("bot"),fmt.format(game.sides[1].hp));put($("cash"),fmt.format(s.cash));
  put($("clock"),time(Math.ceil((W.LIMIT-game.tick)/W.HZ)));
  put($("countdown"),game.phase==="ended"?"–":time(Math.ceil((W.WAVE-game.tick%W.WAVE)/W.HZ)));
+ $("next").hidden=game.phase==="ended";
+ put($("wave-index"),game.phase==="ready"?"Bereit":game.phase==="ended"?"Partie beendet":game.phase==="paused"?"Pause":game.wave?"Welle "+game.wave:"Vor der ersten Welle");
  put($("next"),"Deine nächste Welle: "+summary(W.preview(game,0)));
  put($("last"),"Letzte Bot-Welle: "+(game.wave?summary(game.lastWave[1]):"noch keine"));
  $("start").disabled=active;$("start").hidden=game.phase==="ended";
@@ -128,6 +154,7 @@ function paintHud(){
  $("build-area").hidden=game.phase==="ended";
  for(const [i,{btn,title,sub}] of slotButtons.entries()){
   const entry=s.slots[i];
+  btn.setAttribute("data-built",String(!!entry));
   put(title,(i+1)+" "+(entry?W.TYPES[entry.type].building:"Frei"));
   put(sub,entry?(entry.upgraded?"Stufe 2":"Stufe 1"):"Bauplatz");
   const val=String(i===selected);if(btn.getAttribute("aria-pressed")!==val)btn.setAttribute("aria-pressed",val);
@@ -150,48 +177,99 @@ function end(){
  put($("outcome"),title);put($("reason"),why+" Dein HQ: "+game.sides[0].hp+" · Bot-HQ: "+game.sides[1].hp+".");
  $("result").hidden=false;$("outcome").focus();sound(game.winner==="human"?"win":game.winner==="bot"?"lose":"draw");
 }
-function shape(type,x,y,size,color,side){
- ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
- if(type==="guard")ctx.arc(x,y,size*.8,0,Math.PI*2);
- else if(type==="pulse"){ctx.moveTo(x,y-size);ctx.lineTo(x+size,y);ctx.lineTo(x,y+size);ctx.lineTo(x-size,y);ctx.closePath();}
- else{ctx.moveTo(x,y-size);ctx.lineTo(x+size,y+size*.8);ctx.lineTo(x-size,y+size*.8);ctx.closePath();}
- if(side===0)ctx.fill();else ctx.stroke();
+function polygon(c,points,fill,outline="#19211e"){
+ c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ c.closePath();c.fillStyle=fill;c.fill();
+ if(outline){c.strokeStyle=outline;c.lineWidth=1.2;c.stroke();}
+}
+function drawUnit(c,type,x,y,side,scale){
+ const paint=sideColors[side], steel=side===0?"#496b64":"#825c4c";
+ c.save();c.translate(x,y);c.scale(side===0?scale:-scale,scale);
+ c.fillStyle="#18201b66";c.beginPath();c.ellipse(0,4,10,3.8,0,0,Math.PI*2);c.fill();
+ if(type==="guard"){
+  // A tracked hull with two tread banks and a short forward turret.
+  for(const dy of [-5,2]){
+   c.fillStyle="#17231f";c.fillRect(-8,dy,15,4);
+   c.fillStyle="#9fada0";for(let i=-6;i<7;i+=4)c.fillRect(i,dy+1,2,1.3);
+  }
+  polygon(c,[-8,-2,-5,-5,4,-5,8,-2,7,3,-6,3],steel);
+  polygon(c,[-4,-3,3,-4,5,-1,2,2,-4,1],paint);
+  c.fillStyle="#28332e";c.fillRect(3,-2,8,2.4);
+ }else if(type==="pulse"){
+  // Three outriggers surround a bright induction coil.
+  for(const dy of [-1,1])polygon(c,[-2,0,-8,dy*6,-10,dy*5,-6,dy*2],steel);
+  polygon(c,[-6,0,-1,-6,5,-4,9,0,5,4,-1,6],steel);
+  polygon(c,[-3,0,1,-4,5,0,1,4],paint);
+  c.fillStyle="#f5f7c7";c.fillRect(0,-1,2,2);
+ }else{
+  // A wedge-shaped scout chassis and a long, pale rail barrel.
+  polygon(c,[-9,-5,0,-4,7,0,0,4,-9,5,-5,0],steel);
+  polygon(c,[-5,-3,0,-2,4,0,-3,2],paint);
+  c.fillStyle="#14201c";c.fillRect(1,-2,14,3);
+  c.fillStyle="#e0e5c7";c.fillRect(4,-2,10,1);
+ }
+ c.restore();
+}
+function drawHeadquarters(x,y,side,hp,scale){
+ const paint=sideColors[side];
+ ctx.save();ctx.translate(x,y);ctx.scale(side===0?scale:-scale,scale);
+ ctx.fillStyle="#15202466";ctx.beginPath();ctx.ellipse(2,7,29,10,0,0,Math.PI*2);ctx.fill();
+ polygon(ctx,[-25,3,-17,-8,15,-9,24,-2,23,9,-15,14,-25,10],"#38423c");
+ polygon(ctx,[-22,-1,-13,-10,13,-12,22,-4,13,3,-14,6],"#a4a493");
+ polygon(ctx,[-14,6,13,3,22,-4,22,4,13,10,-14,13],"#51594f");
+ polygon(ctx,[-17,-6,-11,-14,7,-17,16,-11,11,-4,-10,0],"#68786b");
+ polygon(ctx,[-10,0,11,-4,16,-11,16,-4,11,2,-10,6],"#39493f");
+ polygon(ctx,[-11,-14,6,-17,10,-14,-8,-10],hp?paint:"#505448");
+ ctx.fillStyle="#26342e";ctx.fillRect(-16,-23,2,15);
+ ctx.fillStyle=hp?paint:"#505448";ctx.fillRect(-17,-24,4,3);
+ ctx.fillStyle="#202a25";ctx.fillRect(3,-4,14,3);
+ ctx.restore();
+ const label=side===0?"DU":"BOT",tagWidth=37,barWidth=29,tagY=y-38*scale;
+ ctx.fillStyle="#17221dee";ctx.fillRect(x-tagWidth/2,tagY-13,tagWidth,17);
+ ctx.fillStyle=paint;ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText(label,x,tagY-3);
+ ctx.fillStyle="#687065";ctx.fillRect(x-barWidth/2,tagY,barWidth,2);
+ ctx.fillStyle=paint;ctx.fillRect(x-barWidth/2,tagY,barWidth*hp/1000,2);
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
  const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#14212a";ctx.fillRect(0,0,w,h);
- const margin=narrow.matches?25:44,x=p=>margin+(w-margin*2)*p/60000,mid=h/2;
- ctx.fillStyle="#263b46";ctx.fillRect(margin,mid-30,w-margin*2,60);
- ctx.strokeStyle="#53717b";ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(margin,mid);ctx.lineTo(w-margin,mid);ctx.stroke();ctx.setLineDash([]);
- for(const [side,s] of game.sides.entries()){
-  const cx=x(side===0?0:60000),color=sideColors[side];
-  ctx.fillStyle="#0d181e";ctx.strokeStyle=color;ctx.lineWidth=2;
-  ctx.fillRect(cx-10,mid-20,20,40);ctx.strokeRect(cx-10,mid-20,20,40);
-  ctx.fillStyle=color;ctx.fillRect(cx-8,mid+16-32*s.hp/1000,16,32*s.hp/1000);
-  ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText(side===0?"DU":"BOT",cx,mid-28);
-  const rally=x(side===0?3000:57000);
-  ctx.beginPath();ctx.arc(rally,mid,4,0,Math.PI*2);ctx.stroke();
- }
- for(const e of game.effects){
-  ctx.globalAlpha=.35;ctx.strokeStyle=sideColors[e.side];ctx.lineWidth=e.type==="pulse"?3:1;
-  ctx.beginPath();ctx.moveTo(x(e.from),mid);ctx.lineTo(x(e.to),mid);ctx.stroke();ctx.globalAlpha=1;
- }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const small=narrow.matches,margin=small?29:49,mid=h/2;
+ const x=pos=>margin+(w-margin*2)*pos/(60*W.SCALE);
+ const row=(side,type)=>mid+(side===0?-1:1)*({guard:4,pulse:16,ranged:28}[type])*(small?.78:1);
+ for(const [side,s] of game.sides.entries())drawHeadquarters(x(side*60*W.SCALE),mid,side,s.hp,small?.83:1.16);
  const groups=new Map();
  for(const u of game.units){
-  const bucket=Math.round(x(u.pos)/(narrow.matches?13:18));
+  const px=x(u.pos),bucket=Math.round(px/(small?16:21));
   const key=u.side+":"+u.type+":"+bucket;
   const g=groups.get(key)||{side:u.side,type:u.type,count:0,px:0,hp:0,max:0};
-  g.count++;g.px+=x(u.pos);g.hp+=u.hp;g.max+=u.maxHp;groups.set(key,g);
+  g.count++;g.px+=px;g.hp+=u.hp;g.max+=u.maxHp;groups.set(key,g);
  }
  for(const g of groups.values()){
-  const gx=g.px/g.count, offset={guard:0,pulse:16,ranged:32}[g.type],gy=mid+(g.side===0?-1:1)*(11+offset);
-  shape(g.type,gx,gy,5,sideColors[g.side],g.side);
-  ctx.fillStyle=sideColors[g.side];ctx.fillRect(gx-5,gy+7,10*g.hp/g.max,2);
-  if(g.count>1){ctx.fillStyle="#101820";ctx.fillRect(gx-7,gy-17,14,10);ctx.fillStyle="#fff";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText(g.count,gx,gy-9);}
+  const gx=g.px/g.count,gy=row(g.side,g.type),scale=small?.9:1.17;
+  drawUnit(ctx,g.type,gx,gy,g.side,scale);
+  const markerY=g.side===0?gy-11*scale:gy+9*scale;
+  ctx.fillStyle="#18251f";ctx.fillRect(gx-8,markerY,16,3);
+  ctx.fillStyle=sideColors[g.side];ctx.fillRect(gx-7,markerY+1,14*g.hp/g.max,1);
+  if(g.count>1){
+   const badgeY=markerY+(g.side===0?-7:8);
+   ctx.font="bold 10px system-ui";ctx.textAlign="center";
+   ctx.fillStyle="#15201e";ctx.fillRect(gx-9,badgeY-6,18,12);
+   ctx.fillStyle="#fffbe9";ctx.fillText(g.count,gx,badgeY+3);
+  }
  }
- ctx.fillStyle="#b9c9cd";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText("● Wächter    ◆ Impulsgeber    ▲ Schütze",w/2,h-9);
+ for(const e of game.effects){
+  const age=(game.tick-e.tick)/5,tx=x(e.to),ty=e.targetType?row(1-e.side,e.targetType):mid;
+  const sx=x(e.from),sy=row(e.side,e.type);
+  ctx.save();ctx.globalAlpha=(1-age)*.95;ctx.lineCap="round";
+  ctx.strokeStyle=e.type==="pulse"?"#fbe58b":sideColors[e.side];ctx.lineWidth=e.type==="ranged"?2.5:1.6;
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
+  if(e.type==="pulse"){ctx.beginPath();ctx.ellipse(tx,ty,3+age*13,2+age*7,0,0,Math.PI*2);ctx.stroke();}
+  else{ctx.fillStyle="#fff1ba";ctx.beginPath();ctx.arc(tx,ty,2.2*(1-age)+.6,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+ }
 }
 function frame(now){
  if(game.phase==="running"){
