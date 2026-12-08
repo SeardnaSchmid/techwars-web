@@ -1,10 +1,12 @@
 # Tech Wars Web
 
+**[Im Browser spielen – GitHub Pages](https://seardnaschmid.github.io/techwars-web/)**
+
 Eigenständiges Browser-Strategiespiel, inspiriert von der [Warcraft-III-Custom-Map Tech Wars](https://www.moddb.com/games/warcraft-iii-frozen-throne/addons/tech-wars-v1-8). Kein Blizzard-Code und keine übernommenen Spieldateien.
 
 ## Spielen
 
-`index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten und kein Konto nötig.
+Für einen lokalen Start `index.html` im Browser öffnen. Kein Build, keine Abhängigkeiten und kein Konto nötig.
 
 1. Wähle eine von drei Bahnen und baue Produktionsgebäude. Sie schicken automatisch neue Einheiten los.
 2. Soldaten schlagen Flieger, Flieger schlagen Panzer, Panzer schlagen Soldaten.
