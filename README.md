@@ -2,11 +2,11 @@
 
 [Auf dem Handy oder im Browser spielen](https://seardnaschmid.github.io/techwars-web/)
 
-Eigenständiges Einzelspielerspiel nach dem Grundprinzip von Tech Wars. Namen, Karte, Canvas-Grafik und synthetische Klänge sind eigens für Engpass 60 erstellt. Keine WC3-Dateien, externen Spielassets oder Netzwerkanfragen nötig.
+Eigenständiges Einzelspielerspiel nach dem Grundprinzip von Tech Wars. Namen, Karte, Schluchtillustration, Einheitengrafiken und synthetische Klänge sind eigens für Engpass 60 erstellt. Keine WC3-Dateien, externen Spielassets oder Netzwerkanfragen nötig.
 
 ## Lokal starten
 
-1. ZIP entpacken und `index.html` doppelt anklicken. `engine.js` muss im selben Ordner bleiben. Kein Konto, Server oder Build nötig.
+1. ZIP entpacken und `index.html` doppelt anklicken. `engine.js` und `canyon-crossing.webp` müssen im selben Ordner bleiben. Kein Konto, Server oder Build nötig.
 2. **So spielst du** öffnen und **Partie starten** drücken.
 3. Einen freien Platz wählen und ein Gebäude kaufen. Bei einem belegten Platz werden Ausbau und exakter Verkaufserlös angezeigt.
 4. Über **Pause** anhalten oder fortsetzen; **1× / 2× / 4×** ändert das Wiedergabetempo, nicht die Spielregeln. Über **Ton** lassen sich die Klänge ausschalten. Nach dem Ergebnis startet **Revanche starten** eine frische Partie.

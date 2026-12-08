@@ -40,3 +40,13 @@ test("Handy-Bedienfolge: Kauf, Meldung, Welle, Pause, Verkauf, Partieende und Re
  assert.equal(el("cash").textContent,"200");assert.equal(el("player").textContent,"1.000");assert.equal(el("bot").textContent,"1.000");
  assert.ok(el("slots").children.every(btn=>btn.children[0].textContent.includes("Frei")));
 });
+
+test("Schluchtgrafik ist lokal vorhanden und in Pages und Release enthalten",()=>{
+ const read=p=>fs.readFileSync(path.join(__dirname,p),"utf8");
+ const webp=fs.readFileSync(path.join(__dirname,"canyon-crossing.webp"));
+ assert.equal(webp.subarray(8,12).toString(),"WEBP");
+ assert.match(read("index.html"),/url\('canyon-crossing\.webp'\)/);
+ const workflow=read(".github/workflows/publish.yml");
+ assert.match(workflow,/cp index.html engine.js canyon-crossing.webp dist\//);
+ assert.match(workflow,/cp index.html engine.js canyon-crossing.webp README.md dist\/techwars-web\//);
+});

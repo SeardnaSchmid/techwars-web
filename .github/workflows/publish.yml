@@ -36,7 +36,7 @@ jobs:
       - name: Stage browser files
         run: |
           mkdir -p dist
-          cp index.html engine.js dist/
+          cp index.html engine.js canyon-crossing.webp dist/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -87,6 +87,6 @@ jobs:
             exit 0
           fi
           mkdir -p dist/techwars-web
-          cp index.html engine.js README.md dist/techwars-web/
+          cp index.html engine.js canyon-crossing.webp README.md dist/techwars-web/
           (cd dist && zip -q -r "techwars-web-$VERSION.zip" techwars-web)
           gh release create "$VERSION" --verify-tag --generate-notes --title "Tech Wars Web $VERSION" "dist/techwars-web-$VERSION.zip"
